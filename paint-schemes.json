@@ -1,0 +1,364 @@
+{
+  "paintSchemes": [
+    {
+      "id": "PS001",
+      "name": "Ultramarines Standard",
+      "faction": "Space Marines",
+      "colors": {
+        "armor": {
+          "base": { "paint": ["Macragge Blue"], "manufacturer": "Citadel" },
+          "shade": { "paint": ["Nuln Oil"], "manufacturer": "Citadel" },
+          "layer": { "paint": ["Calgar Blue"], "manufacturer": "Citadel" },
+          "edge": { "paint": ["Fenrisian Grey"], "manufacturer": "Citadel" },
+          "notes": "Standard blue armor sequence."
+        },
+        "armourTrim": {
+          "base": { "paint": ["Retributor Armour"], "manufacturer": "Citadel" },
+          "shade": {
+            "paint": ["Reikland Fleshshade"],
+            "manufacturer": "Citadel"
+          },
+          "highlight": {
+            "paint": ["Auric Armour Gold"],
+            "manufacturer": "Citadel"
+          }
+        },
+        "aquila": {
+          "base": { "paint": ["Retributor Armour"], "manufacturer": "Citadel" },
+          "shade": { "paint": ["Agrax Earthshade"], "manufacturer": "Citadel" },
+          "highlight": {
+            "paint": ["Liberator Gold"],
+            "manufacturer": "Citadel"
+          }
+        },
+        "cloth": {
+          "base": { "paint": ["Mephiston Red"], "manufacturer": "Citadel" },
+          "shade": {
+            "paint": ["Carroburg Crimson"],
+            "manufacturer": "Citadel"
+          },
+          "highlight": {
+            "paint": ["Evil Sunz Scarlet"],
+            "manufacturer": "Citadel"
+          }
+        },
+        "leather": {
+          "base": { "paint": ["Rhinox Hide"], "manufacturer": "Citadel" },
+          "edge": { "paint": ["Doombull Brown"], "manufacturer": "Citadel" }
+        },
+        "weapons": {
+          "casing": {
+            "paint": ["Abaddon Black", "Eshin Grey edge"],
+            "manufacturer": "Citadel"
+          },
+          "metal": {
+            "paint": ["Leadbelcher", "Nuln Oil", "Ironbreaker"],
+            "manufacturer": "Citadel"
+          }
+        },
+        "lenses": {
+          "base": { "paint": ["Caliban Green"], "manufacturer": "Citadel" },
+          "layer": { "paint": ["Warpstone Glow"], "manufacturer": "Citadel" },
+          "dot": { "paint": ["Moot Green"], "manufacturer": "Citadel" }
+        },
+        "base": {
+          "texture": {
+            "paint": ["Stirland Battlemire"],
+            "manufacturer": "Citadel"
+          },
+          "drybrush": { "paint": ["Golgfag Brown"], "manufacturer": "Citadel" },
+          "rim": { "paint": ["Steel Legion Drab"], "manufacturer": "Citadel" },
+          "tufts": { "paint": ["Mordheim Turf"], "manufacturer": "Citadel" }
+        }
+      },
+      "materials": [
+        {
+          "item": "Cork sheet 2mm",
+          "manufacturer": null,
+          "use": "Base texture and elevation",
+          "notes": "Used for elevation and texture."
+        },
+        {
+          "item": "Slate chips",
+          "manufacturer": null,
+          "use": "Rocky debris on bases"
+        },
+        {
+          "item": "Fine sand",
+          "manufacturer": null,
+          "use": "Additional base texture"
+        }
+      ],
+      "notes": "Standard Ultramarines 2nd Company scheme. See [guide](https://example.com/ultramarines-guide).",
+      "photos": [
+        "https://cdn.paintschemes.com/photos/ps001_front.jpg",
+        "https://cdn.paintschemes.com/photos/ps001_detail.jpg"
+      ],
+      "customFields": {
+        "paintingGuide": "https://youtube.com/ultramarines-tutorial",
+        "videoDemo": "https://vimeo.com/ultramarines-demo"
+      },
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "PS002",
+      "name": "Goff Black",
+      "faction": "Orks",
+      "colors": {
+        "skin": {
+          "base": { "paint": ["Orruk Flesh"], "manufacturer": "Citadel" },
+          "shade": { "paint": ["Biel-Tan Green"], "manufacturer": "Citadel" },
+          "layer": { "paint": ["Warboss Green"], "manufacturer": "Citadel" },
+          "highlight": {
+            "paint": ["Skarsnik Green"],
+            "manufacturer": "Citadel"
+          }
+        },
+        "clothing": {
+          "base": { "paint": ["Abaddon Black"], "manufacturer": "Citadel" },
+          "edge": { "paint": ["Dark Reaper"], "manufacturer": "Citadel" }
+        },
+        "straps": {
+          "base": { "paint": ["Rhinox Hide"], "manufacturer": "Citadel" },
+          "highlight": { "paint": ["Gorthor Brown"], "manufacturer": "Citadel" }
+        },
+        "metallics": {
+          "base": { "paint": ["Leadbelcher"], "manufacturer": "Citadel" },
+          "wash": { "paint": ["Agrax Earthshade"], "manufacturer": "Citadel" },
+          "rust": {
+            "paint": ["Typhus Corrosion", "Ryza Rust drybrush"],
+            "manufacturer": "Citadel"
+          }
+        },
+        "checkers": {
+          "black": { "paint": ["Abaddon Black"], "manufacturer": "Citadel" },
+          "white": { "paint": ["Ceramite White"], "manufacturer": "Citadel" }
+        },
+        "teeth": {
+          "base": { "paint": ["Zandri Dust"], "manufacturer": "Citadel" },
+          "shade": { "paint": ["Seraphim Sepia"], "manufacturer": "Citadel" },
+          "highlight": { "paint": ["Ushabti Bone"], "manufacturer": "Citadel" }
+        },
+        "weapons": {
+          "metal": {
+            "paint": ["Leadbelcher with heavy rust"],
+            "manufacturer": "Citadel"
+          },
+          "handles": {
+            "paint": ["Dryad Bark", "Gorthor Brown"],
+            "manufacturer": "Citadel"
+          }
+        },
+        "base": {
+          "texture": { "paint": ["Agrellan Earth"], "manufacturer": "Citadel" },
+          "shade": { "paint": ["Agrax Earthshade"], "manufacturer": "Citadel" },
+          "drybrush": { "paint": ["Tyrant Skull"], "manufacturer": "Citadel" },
+          "rim": { "paint": ["Rhinox Hide"], "manufacturer": "Citadel" },
+          "debris": "Sprue bits painted as scrap metal"
+        }
+      },
+      "materials": [
+        {
+          "item": "Plasticard scraps",
+          "manufacturer": "Evergreen",
+          "use": "Scrap metal on bases"
+        },
+        {
+          "item": "Barbed wire",
+          "manufacturer": "Army Painter",
+          "use": "Industrial debris"
+        },
+        {
+          "item": "Old sprue bits",
+          "manufacturer": null,
+          "use": "Orkish junk piles"
+        }
+      ],
+      "notes": "Classic Goff scheme with black clothing and checkered patterns",
+      "photos": [],
+      "customFields": {},
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "PS003",
+      "name": "Ultramarines Veteran",
+      "faction": "Space Marines",
+      "colors": {
+        "armor": {
+          "base": { "paint": ["Macragge Blue"], "manufacturer": "Citadel" },
+          "shade": {
+            "paint": ["Drakenhof Nightshade"],
+            "manufacturer": "Citadel"
+          },
+          "layer": {
+            "paint": ["Altdorf Guard Blue"],
+            "manufacturer": "Citadel"
+          },
+          "edge": { "paint": ["Calgar Blue"], "manufacturer": "Citadel" }
+        },
+        "helmet": {
+          "base": { "paint": ["Mephiston Red"], "manufacturer": "Citadel" },
+          "shade": {
+            "paint": ["Carroburg Crimson"],
+            "manufacturer": "Citadel"
+          },
+          "layer": { "paint": ["Wazdakka Red"], "manufacturer": "Citadel" },
+          "edge": { "paint": ["Squig Orange"], "manufacturer": "Citadel" },
+          "notes": "Sergeant markings"
+        },
+        "armourTrim": {
+          "base": { "paint": ["Balthasar Gold"], "manufacturer": "Citadel" },
+          "shade": {
+            "paint": ["Agrax Earthshade Gloss"],
+            "manufacturer": "Citadel"
+          },
+          "layer": { "paint": ["Sycorax Bronze"], "manufacturer": "Citadel" },
+          "edge": { "paint": ["Stormhost Silver"], "manufacturer": "Citadel" }
+        },
+        "shoulderPads": {
+          "chapter": "White with Ultramarine Blue symbol",
+          "company": "Gold trim for 1st Company veterans"
+        },
+        "puritySeals": {
+          "wax": {
+            "paint": ["Khorne Red", "Wazdakka Red highlight"],
+            "manufacturer": "Citadel"
+          },
+          "parchment": {
+            "paint": ["Rakarth Flesh", "Seraphim Sepia", "Pallid Wych Flesh"],
+            "manufacturer": "Citadel"
+          }
+        },
+        "base": {
+          "texture": {
+            "paint": ["Astrogranite Debris"],
+            "manufacturer": "Citadel"
+          },
+          "shade": { "paint": ["Nuln Oil"], "manufacturer": "Citadel" },
+          "drybrush": {
+            "paint": ["Administratum Grey"],
+            "manufacturer": "Citadel"
+          },
+          "rim": { "paint": ["Abaddon Black"], "manufacturer": "Citadel" },
+          "details": "Urban rubble with cork pieces"
+        }
+      },
+      "materials": [
+        {
+          "item": "Cork sheet 3mm",
+          "manufacturer": null,
+          "use": "Urban rubble, broken concrete"
+        },
+        {
+          "item": "Fine ballast",
+          "manufacturer": "Woodland Scenics",
+          "use": "Gravel texture"
+        },
+        {
+          "item": "Brass rod 1mm",
+          "manufacturer": "K&S",
+          "use": "Rebar in broken concrete"
+        },
+        { "item": "Slate chips", "manufacturer": null, "use": "Rubble detail" }
+      ],
+      "notes": "Veteran scheme with red helmet for sergeants, extra gold details",
+      "photos": [],
+      "customFields": {},
+      "createdAt": null,
+      "updatedAt": null
+    },
+    {
+      "id": "PS004",
+      "name": "Word Bearers Dark",
+      "faction": "Chaos Space Marines",
+      "colors": {
+        "armor": {
+          "base": {
+            "paint": ["Khorne Red + Abaddon Black 3:1 mix"],
+            "manufacturer": "Citadel"
+          },
+          "shade": {
+            "paint": ["Carroburg Crimson"],
+            "manufacturer": "Citadel"
+          },
+          "layer": { "paint": ["Wazdakka Red"], "manufacturer": "Citadel" },
+          "edge": { "paint": ["Wild Rider Red"], "manufacturer": "Citadel" }
+        },
+        "trim": {
+          "base": { "paint": ["Leadbelcher"], "manufacturer": "Citadel" },
+          "wash": { "paint": ["Nuln Oil"], "manufacturer": "Citadel" },
+          "highlight": { "paint": ["Ironbreaker"], "manufacturer": "Citadel" }
+        },
+        "daemonicFlesh": {
+          "base": { "paint": ["Daemonette Hide"], "manufacturer": "Citadel" },
+          "shade": { "paint": ["Druchii Violet"], "manufacturer": "Citadel" },
+          "layer": { "paint": ["Warpfiend Grey"], "manufacturer": "Citadel" },
+          "edge": { "paint": ["Slaanesh Grey"], "manufacturer": "Citadel" }
+        },
+        "metallics": {
+          "base": { "paint": ["Decayed Metal"], "manufacturer": "Scale75" },
+          "shade": { "paint": ["Agrax Earthshade"], "manufacturer": "Citadel" },
+          "highlight": { "paint": ["Dark Silver"], "manufacturer": "Pro Acryl" }
+        },
+        "base": {
+          "texture": {
+            "paint": ["Martian Ironcrust"],
+            "manufacturer": "Citadel"
+          },
+          "drybrush": { "paint": ["Kindleflame"], "manufacturer": "Citadel" },
+          "rim": { "paint": ["Model Color Black"], "manufacturer": "Vallejo" },
+          "pigments": {
+            "paint": ["Light Rust"],
+            "manufacturer": "AK Interactive"
+          }
+        }
+      },
+      "materials": [
+        {
+          "item": "Lava rock chunks",
+          "manufacturer": null,
+          "use": "Daemon world terrain"
+        },
+        {
+          "item": "Chain bits",
+          "manufacturer": "Green Stuff World",
+          "use": "Chaos decoration"
+        },
+        {
+          "item": "Skull pack",
+          "manufacturer": "Citadel",
+          "use": "Base decoration"
+        },
+        {
+          "item": "Clear resin",
+          "manufacturer": "Vallejo",
+          "use": "Lava/blood pools"
+        },
+        {
+          "item": "Cotton",
+          "manufacturer": null,
+          "use": "Smoke effects from lava"
+        }
+      ],
+      "notes": "Dark red armor with silver trim, daemonic elements",
+      "photos": [],
+      "customFields": {},
+      "createdAt": null,
+      "updatedAt": null
+    }
+  ],
+  "metadata": {
+    "paintManufacturers": [
+      "Citadel",
+      "Vallejo",
+      "Army Painter",
+      "Scale75",
+      "Pro Acryl",
+      "AK Interactive",
+      "P3",
+      "Reaper"
+    ]
+  }
+}

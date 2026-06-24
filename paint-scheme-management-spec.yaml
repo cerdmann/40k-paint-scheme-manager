@@ -1,0 +1,1395 @@
+openapi: 3.0.3
+info:
+  title: Paint Schemes Management API
+  description: |
+    A comprehensive API for managing miniature paint schemes including colors, materials, and painting techniques.
+    This API provides full CRUD operations for paint schemes with detailed color specifications and material tracking.
+
+    ## Reference Data
+    Canonical lists of factions and manufacturers are owned by the separate
+    Reference Data API. See `reference-data-spec.yaml` for `/factions` and
+    `/manufacturers`.
+
+    ## API Evolution and Versioning
+    This API follows the "API First" principle and emphasizes evolution over versioning:
+    - Changes are made in a backward-compatible way whenever possible
+    - Version is specified using the Accept header: `application/vnd.api+json;version=2.0`
+    - If no version is specified, the latest version will be used
+    - Breaking changes require a new version number
+    - Supported versions: 1.0, 2.0
+    - Latest version: 2.0
+    - Deprecated versions: 1.0 (sunset date: 2026-12-31)
+
+    See our API evolution guidelines for details about breaking vs. non-breaking changes.
+  version: 2.0.0
+  contact:
+    name: API Support
+    email: support@paintschemes.api
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://api.paintschemes.com
+    description: Production server
+  - url: https://staging-api.paintschemes.com
+    description: Staging server
+
+security:
+  - oauth2:
+      - paint-schemes.read
+      - paint-schemes.write
+
+paths:
+  /paint-schemes:
+    get:
+      summary: List all paint schemes
+      description: Retrieve a paginated list of paint schemes with optional filtering
+      operationId: listPaintSchemes
+      tags:
+        - Paint Schemes
+      parameters:
+        - name: faction
+          in: query
+          description: Filter by faction
+          schema:
+            type: string
+            example: "Space Marines"
+        - name: manufacturer
+          in: query
+          description: Filter by paint manufacturer
+          schema:
+            type: string
+            example: "Citadel"
+        - name: cursor
+          in: query
+          description: Opaque cursor for pagination
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: Maximum number of items to return per page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: search
+          in: query
+          description: Search in scheme name and notes
+          schema:
+            type: string
+            minLength: 3
+            maxLength: 100
+        - $ref: "#/components/parameters/Fields"
+        - $ref: "#/components/parameters/Include"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/PaintScheme"
+                  pagination:
+                    $ref: "#/components/schemas/Pagination"
+                  meta:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                        description: Total number of paint schemes
+                        example: 45
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    post:
+      summary: Create a new paint scheme
+      description: Create a new paint scheme with detailed color specifications
+      operationId: createPaintScheme
+      tags:
+        - Paint Schemes
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaintSchemeCreate"
+      responses:
+        "201":
+          description: Paint scheme created successfully
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Location:
+              description: URI of the newly created paint scheme
+              schema:
+                type: string
+                format: uri-reference
+                example: "/paint-schemes/PS001"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PaintScheme"
+                  message:
+                    type: string
+                    example: "Paint scheme created successfully"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Conflict - paint scheme with this name already exists
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: "https://api.paintschemes.com/problems/conflict"
+                title: "Conflict"
+                status: 409
+                detail: "A paint scheme with this name already exists"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /paint-schemes/{schemeId}:
+    get:
+      summary: Get a specific paint scheme
+      description: Retrieve detailed information about a specific paint scheme
+      operationId: getPaintScheme
+      tags:
+        - Paint Schemes
+      parameters:
+        - $ref: "#/components/parameters/SchemeId"
+        - $ref: "#/components/parameters/IfNoneMatch"
+        - $ref: "#/components/parameters/Fields"
+        - $ref: "#/components/parameters/Include"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PaintScheme"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    put:
+      summary: Update a paint scheme
+      description: Update an existing paint scheme with new information
+      operationId: updatePaintScheme
+      tags:
+        - Paint Schemes
+      parameters:
+        - $ref: "#/components/parameters/SchemeId"
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaintSchemeUpdate"
+      responses:
+        "200":
+          description: Paint scheme updated successfully
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PaintScheme"
+                  message:
+                    type: string
+                    example: "Paint scheme updated successfully"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    patch:
+      summary: Partially update a paint scheme
+      description: |
+        Apply a JSON Merge Patch (RFC 7396) to an existing paint scheme. Only
+        fields present in the request body are modified; setting a field to
+        `null` clears it.
+      operationId: patchPaintScheme
+      tags:
+        - Paint Schemes
+      parameters:
+        - $ref: "#/components/parameters/SchemeId"
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: "#/components/schemas/PaintSchemeUpdate"
+      responses:
+        "200":
+          description: Paint scheme updated successfully
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PaintScheme"
+                  message:
+                    type: string
+                    example: "Paint scheme updated successfully"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "415":
+          description: Unsupported Media Type - must be application/merge-patch+json
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: "https://api.paintschemes.com/problems/unsupported-media-type"
+                title: "Unsupported Media Type"
+                status: 415
+                detail: "Request body must use application/merge-patch+json"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    delete:
+      summary: Delete a paint scheme
+      description: Remove a paint scheme from the system
+      operationId: deletePaintScheme
+      tags:
+        - Paint Schemes
+      parameters:
+        - $ref: "#/components/parameters/SchemeId"
+        - $ref: "#/components/parameters/IfMatch"
+      responses:
+        "204":
+          description: Paint scheme deleted successfully
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "409":
+          description: Conflict - paint scheme is in use by models
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Problem"
+                  - type: object
+                    properties:
+                      usedBy:
+                        type: array
+                        description: IDs of models currently using this paint scheme
+                        items:
+                          type: string
+                        example: ["001", "002", "003"]
+              example:
+                type: "https://api.paintschemes.com/problems/scheme-in-use"
+                title: "Conflict"
+                status: 409
+                detail: "Cannot delete paint scheme as it is currently used by 5 models"
+                usedBy: ["001", "002", "003"]
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /paint-schemes/{schemeId}/colors:
+    get:
+      summary: Get colors for a paint scheme
+      description: Retrieve all color specifications for a specific paint scheme
+      operationId: getPaintSchemeColors
+      tags:
+        - Colors
+      parameters:
+        - $ref: "#/components/parameters/SchemeId"
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ColorSpecifications"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /paint-schemes/{schemeId}/materials:
+    get:
+      summary: Get materials for a paint scheme
+      description: Retrieve all materials used in a specific paint scheme
+      operationId: getPaintSchemeMaterials
+      tags:
+        - Materials
+      parameters:
+        - $ref: "#/components/parameters/SchemeId"
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Material"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    post:
+      summary: Add material to paint scheme
+      description: Add a new material to an existing paint scheme
+      operationId: addMaterialToPaintScheme
+      tags:
+        - Materials
+      parameters:
+        - $ref: "#/components/parameters/SchemeId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaterialCreate"
+      responses:
+        "201":
+          description: Material added successfully
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Location:
+              description: URI of the newly created material
+              schema:
+                type: string
+                format: uri-reference
+                example: "/paint-schemes/PS001/materials/mat_001"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Material"
+                  message:
+                    type: string
+                    example: "Material added successfully"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /paint-schemes/{schemeId}/materials/{materialId}:
+    get:
+      summary: Get a specific material
+      description: Retrieve a single material belonging to a paint scheme.
+      operationId: getPaintSchemeMaterial
+      tags:
+        - Materials
+      parameters:
+        - $ref: "#/components/parameters/SchemeId"
+        - $ref: "#/components/parameters/MaterialId"
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Material"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    put:
+      summary: Replace a material
+      description: Fully replace an existing material on a paint scheme.
+      operationId: updatePaintSchemeMaterial
+      tags:
+        - Materials
+      parameters:
+        - $ref: "#/components/parameters/SchemeId"
+        - $ref: "#/components/parameters/MaterialId"
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaterialCreate"
+      responses:
+        "200":
+          description: Material updated successfully
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Material"
+                  message:
+                    type: string
+                    example: "Material updated successfully"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    patch:
+      summary: Partially update a material
+      description: Apply a JSON Merge Patch (RFC 7396) to a single material.
+      operationId: patchPaintSchemeMaterial
+      tags:
+        - Materials
+      parameters:
+        - $ref: "#/components/parameters/SchemeId"
+        - $ref: "#/components/parameters/MaterialId"
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: "#/components/schemas/MaterialUpdate"
+      responses:
+        "200":
+          description: Material updated successfully
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Material"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "415":
+          description: Unsupported Media Type - must be application/merge-patch+json
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: "https://api.paintschemes.com/problems/unsupported-media-type"
+                title: "Unsupported Media Type"
+                status: 415
+                detail: "Request body must use application/merge-patch+json"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    delete:
+      summary: Remove a material
+      description: Remove a material from a paint scheme.
+      operationId: deletePaintSchemeMaterial
+      tags:
+        - Materials
+      parameters:
+        - $ref: "#/components/parameters/SchemeId"
+        - $ref: "#/components/parameters/MaterialId"
+        - $ref: "#/components/parameters/IfMatch"
+      responses:
+        "204":
+          description: Material removed successfully
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /paint-schemes/{schemeId}/photos:
+    post:
+      summary: Upload a photo for a paint scheme
+      description: Upload a new photo demonstrating the paint scheme on a model.
+      operationId: addPaintSchemePhoto
+      tags:
+        - Photos
+      parameters:
+        - $ref: "#/components/parameters/SchemeId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - photo
+              properties:
+                photo:
+                  type: string
+                  format: binary
+                  description: Photo file (JPEG, PNG, WebP)
+                description:
+                  type: string
+                  maxLength: 200
+                  description: Photo description
+      responses:
+        "201":
+          description: Photo added successfully
+          headers:
+            Location:
+              description: URI of the newly created photo
+              schema:
+                type: string
+                format: uri-reference
+                example: "/paint-schemes/PS001/photos/photo_001"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Photo"
+                  message:
+                    type: string
+                    example: "Photo added successfully"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          description: File too large
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: "https://api.paintschemes.com/problems/payload-too-large"
+                title: "Payload Too Large"
+                status: 413
+                detail: "Uploaded photo exceeds the maximum allowed size"
+        "415":
+          description: Unsupported media type
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: "https://api.paintschemes.com/problems/unsupported-media-type"
+                title: "Unsupported Media Type"
+                status: 415
+                detail: "Photo must be JPEG, PNG, or WebP"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /paint-schemes/{schemeId}/photos/{photoId}:
+    delete:
+      summary: Remove a paint scheme photo
+      description: Remove a specific photo from a paint scheme.
+      operationId: deletePaintSchemePhoto
+      tags:
+        - Photos
+      parameters:
+        - $ref: "#/components/parameters/SchemeId"
+        - $ref: "#/components/parameters/PhotoId"
+      responses:
+        "204":
+          description: Photo removed successfully
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      description: OAuth2 authentication using Keycloak as the identity provider
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.paintschemes.com/oauth2/authorize
+          tokenUrl: https://auth.paintschemes.com/oauth2/token
+          scopes:
+            paint-schemes.read: Read access to paint scheme data
+            paint-schemes.write: Write access to paint scheme data
+        clientCredentials:
+          tokenUrl: https://auth.paintschemes.com/oauth2/token
+          scopes:
+            paint-schemes.read: Read access to paint scheme data
+            paint-schemes.write: Write access to paint scheme data
+
+  parameters:
+    SchemeId:
+      name: schemeId
+      in: path
+      required: true
+      description: Unique identifier for the paint scheme
+      schema:
+        type: string
+        pattern: "^PS[0-9]{3,}$"
+        example: "PS001"
+
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: |
+        ETag value of the resource being modified. Required for optimistic
+        concurrency control on PUT/PATCH/DELETE. The request fails with 412
+        Precondition Failed if the ETag does not match the current resource.
+      schema:
+        type: string
+        example: '"33a64df551425fcc55e4d42a148795d9f25f89d4"'
+
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      required: false
+      description: |
+        ETag value of a previously fetched representation. When supplied on a
+        GET, the server responds with 304 Not Modified if the resource has
+        not changed.
+      schema:
+        type: string
+        example: '"33a64df551425fcc55e4d42a148795d9f25f89d4"'
+
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: |
+        Client-generated UUID that identifies this mutating request. Repeating
+        a request with the same key returns the original response without
+        re-executing the operation. Recommended for all POST/PUT/PATCH/DELETE.
+      schema:
+        type: string
+        format: uuid
+        example: "123e4567-e89b-12d3-a456-426614174000"
+
+    Fields:
+      name: fields
+      in: query
+      required: false
+      description: |
+        Comma-separated list of fields to include in the response (sparse
+        fieldsets). When omitted, all fields are returned. Example:
+        `fields=id,name,colors`.
+      schema:
+        type: string
+        example: "id,name,colors"
+
+    Include:
+      name: include
+      in: query
+      required: false
+      description: |
+        Comma-separated list of related resources to embed in the response.
+        Supported: `materials`, `usedBy`.
+      schema:
+        type: string
+        example: "materials,usedBy"
+
+    MaterialId:
+      name: materialId
+      in: path
+      required: true
+      description: Unique identifier for the material
+      schema:
+        type: string
+        example: "mat_001"
+
+    PhotoId:
+      name: photoId
+      in: path
+      required: true
+      description: Unique identifier for the photo
+      schema:
+        type: string
+        example: "photo_001"
+
+  headers:
+    ETag:
+      description: Opaque identifier for the current version of the resource
+      schema:
+        type: string
+        example: '"33a64df551425fcc55e4d42a148795d9f25f89d4"'
+
+  schemas:
+    PaintScheme:
+      type: object
+      required:
+        - id
+        - name
+        - faction
+        - colors
+        - materials
+      properties:
+        id:
+          type: string
+          pattern: "^PS[0-9]{3,}$"
+          example: "PS001"
+          description: Unique identifier for the paint scheme
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: "Ultramarines Standard"
+          description: Name of the paint scheme
+        faction:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: "Space Marines"
+          description: Faction this paint scheme belongs to
+        colors:
+          $ref: "#/components/schemas/ColorSpecifications"
+        materials:
+          type: array
+          items:
+            $ref: "#/components/schemas/Material"
+          description: Additional materials used in the paint scheme
+        notes:
+          type: string
+          maxLength: 2000
+          description: Rich text or markdown notes about the paint scheme
+          example: "Standard Ultramarines 2nd Company scheme. See [guide](https://example.com/ultramarines-guide)."
+        photos:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: Example photos for the paint scheme
+          example:
+            [
+              "https://cdn.paintschemes.com/photos/ps001_front.jpg",
+              "https://cdn.paintschemes.com/photos/ps001_detail.jpg",
+            ]
+        customFields:
+          type: object
+          additionalProperties:
+            type: string
+          description: User-defined custom attributes
+          example:
+            paintingGuide: "https://youtube.com/ultramarines-tutorial"
+            videoDemo: "https://vimeo.com/ultramarines-demo"
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          example: "2025-01-01T12:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          example: "2025-01-01T12:00:00Z"
+
+    PaintSchemeCreate:
+      type: object
+      required:
+        - name
+        - faction
+        - colors
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: "Ultramarines Standard"
+        faction:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: "Space Marines"
+        colors:
+          $ref: "#/components/schemas/ColorSpecifications"
+        materials:
+          type: array
+          items:
+            $ref: "#/components/schemas/MaterialCreate"
+        customFields:
+          type: object
+          additionalProperties:
+            type: string
+          description: User-defined custom attributes
+        notes:
+          type: string
+          maxLength: 2000
+          example: "Standard Ultramarines 2nd Company scheme"
+
+    PaintSchemeUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        faction:
+          type: string
+          minLength: 1
+          maxLength: 50
+        colors:
+          $ref: "#/components/schemas/ColorSpecifications"
+        materials:
+          type: array
+          items:
+            $ref: "#/components/schemas/Material"
+        customFields:
+          type: object
+          additionalProperties:
+            type: string
+        notes:
+          type: string
+          maxLength: 2000
+
+    ColorSpecifications:
+      type: object
+      additionalProperties:
+        $ref: "#/components/schemas/ColorGroup"
+      example:
+        armor:
+          base:
+            paint: "Macragge Blue"
+            manufacturer: "Citadel"
+          shade:
+            paint: "Nuln Oil"
+            manufacturer: "Citadel"
+        trim:
+          base:
+            paint: "Retributor Armour"
+            manufacturer: "Citadel"
+
+    ColorGroup:
+      type: object
+      description: |
+        Painting recipe for a single model component (e.g., armor, trim,
+        lenses). All properties other than the reserved `notes` field are
+        treated as painting steps. Step keys are free-form (e.g., `base`,
+        `shade`, `layer`, `highlight`, `edge`, `drybrush`, `dot`) and map to
+        a Paint specification.
+      properties:
+        notes:
+          type: string
+          maxLength: 500
+          description: Optional notes for this color group
+      additionalProperties:
+        $ref: "#/components/schemas/Paint"
+      example:
+        base:
+          paint: "Macragge Blue"
+          manufacturer: "Citadel"
+        shade:
+          paint: "Nuln Oil"
+          manufacturer: "Citadel"
+        notes: "Sergeant helmet uses red base."
+
+    Paint:
+      type: object
+      required:
+        - paint
+        - manufacturer
+      properties:
+        paint:
+          description: Name(s) of the paint(s) used — a single name or an ordered list
+          oneOf:
+            - type: string
+              minLength: 1
+              maxLength: 100
+              example: "Macragge Blue"
+            - type: array
+              minItems: 1
+              items:
+                type: string
+                minLength: 1
+                maxLength: 100
+              example: ["Leadbelcher", "Nuln Oil", "Ironbreaker"]
+        manufacturer:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: "Citadel"
+          description: Paint manufacturer
+
+    Material:
+      type: object
+      required:
+        - item
+        - use
+      properties:
+        id:
+          type: string
+          readOnly: true
+          example: "mat_001"
+          description: Unique identifier for the material
+        item:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: "Cork sheet 2mm"
+          description: Name of the material item
+        manufacturer:
+          type: string
+          nullable: true
+          maxLength: 50
+          example: "Evergreen"
+          description: Manufacturer of the material
+        use:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: "Base texture and elevation"
+          description: How the material is used
+        notes:
+          type: string
+          maxLength: 500
+          description: Optional notes about the material
+
+    MaterialCreate:
+      type: object
+      required:
+        - item
+        - use
+      properties:
+        item:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: "Cork sheet 2mm"
+        manufacturer:
+          type: string
+          nullable: true
+          maxLength: 50
+          example: "Evergreen"
+        use:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: "Base texture and elevation"
+        notes:
+          type: string
+          maxLength: 500
+
+    MaterialUpdate:
+      type: object
+      description: Fields modifiable on an existing material
+      properties:
+        item:
+          type: string
+          minLength: 1
+          maxLength: 100
+        manufacturer:
+          type: string
+          nullable: true
+          maxLength: 50
+        use:
+          type: string
+          minLength: 1
+          maxLength: 200
+        notes:
+          type: string
+          maxLength: 500
+
+    Photo:
+      type: object
+      required:
+        - id
+        - url
+      properties:
+        id:
+          type: string
+          readOnly: true
+          example: "photo_001"
+        url:
+          type: string
+          format: uri
+          example: "https://cdn.paintschemes.com/photos/ps001_front.jpg"
+        thumbnailUrl:
+          type: string
+          format: uri
+          example: "https://cdn.paintschemes.com/thumbnails/ps001_front.jpg"
+        description:
+          type: string
+          maxLength: 200
+          example: "Final result on Intercessor"
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+
+    Pagination:
+      type: object
+      properties:
+        limit:
+          type: integer
+          description: Maximum items returned per page
+          example: 20
+        nextCursor:
+          type: string
+          nullable: true
+          description: Opaque cursor for the next page; null when no more pages
+          example: "eyJpZCI6IjEyMyJ9"
+        hasMore:
+          type: boolean
+          example: true
+
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details object
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+          description: Absolute URI identifying the problem type
+          example: "https://api.paintschemes.com/problems/validation-error"
+        title:
+          type: string
+          description: Short, human-readable summary of the problem type
+          example: "Validation Error"
+        status:
+          type: integer
+          description: HTTP status code
+          example: 400
+        detail:
+          type: string
+          description: Human-readable explanation specific to this occurrence
+          example: "One or more fields failed validation"
+        instance:
+          type: string
+          format: uri-reference
+          description: URI reference identifying the specific occurrence
+          example: "/paint-schemes/PS001"
+
+    ValidationProblem:
+      allOf:
+        - $ref: "#/components/schemas/Problem"
+        - type: object
+          properties:
+            invalidParams:
+              type: array
+              description: List of fields that failed validation
+              items:
+                type: object
+                required:
+                  - name
+                  - reason
+                properties:
+                  name:
+                    type: string
+                    example: "name"
+                  reason:
+                    type: string
+                    example: "Must not be empty"
+
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: "https://api.paintschemes.com/problems/bad-request"
+            title: "Bad Request"
+            status: 400
+            detail: "The request could not be understood"
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: "https://api.paintschemes.com/problems/unauthorized"
+            title: "Unauthorized"
+            status: 401
+            detail: "Authentication required"
+
+    NotFound:
+      description: Not Found
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: "https://api.paintschemes.com/problems/not-found"
+            title: "Not Found"
+            status: 404
+            detail: "Paint scheme not found"
+
+    ValidationError:
+      description: Validation Error
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ValidationProblem"
+          example:
+            type: "https://api.paintschemes.com/problems/validation-error"
+            title: "Validation Error"
+            status: 422
+            detail: "Request validation failed"
+            invalidParams:
+              - name: "name"
+                reason: "Must not be empty"
+
+    InternalError:
+      description: Internal Server Error
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: "https://api.paintschemes.com/problems/internal-error"
+            title: "Internal Server Error"
+            status: 500
+            detail: "An unexpected error occurred"
+
+    Forbidden:
+      description: Forbidden - authenticated but lacks required scope
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: "https://api.paintschemes.com/problems/forbidden"
+            title: "Forbidden"
+            status: 403
+            detail: "Token lacks the required scope for this operation"
+
+    NotModified:
+      description: Not Modified - cached representation is still valid
+      headers:
+        ETag:
+          $ref: "#/components/headers/ETag"
+
+    PreconditionFailed:
+      description: Precondition Failed - If-Match ETag did not match
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: "https://api.paintschemes.com/problems/precondition-failed"
+            title: "Precondition Failed"
+            status: 412
+            detail: "Resource was modified by another client; refetch and retry"
+
+    TooManyRequests:
+      description: Too Many Requests - client exceeded rate limit
+      headers:
+        X-RateLimit-Limit:
+          description: Request quota per window
+          schema:
+            type: integer
+            example: 100
+        X-RateLimit-Remaining:
+          description: Requests remaining in the current window
+          schema:
+            type: integer
+            example: 0
+        X-RateLimit-Reset:
+          description: Unix epoch seconds at which the quota resets
+          schema:
+            type: integer
+            example: 1635789600
+        Retry-After:
+          description: Seconds to wait before retrying
+          schema:
+            type: integer
+            example: 30
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: "https://api.paintschemes.com/problems/too-many-requests"
+            title: "Too Many Requests"
+            status: 429
+            detail: "Rate limit exceeded"
+
+tags:
+  - name: Paint Schemes
+    description: Operations for managing paint schemes
+  - name: Colors
+    description: Operations for managing color specifications
+  - name: Materials
+    description: Operations for managing materials
+  - name: Photos
+    description: Operations for managing paint scheme photos
